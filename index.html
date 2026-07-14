@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TourVibe Analytics - Registro de Ventas de Tours</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <!-- Interactive Minecraft Canvas Background -->
+    <canvas id="minecraft-canvas"></canvas>
+    
+    <!-- Transparent Foreground Canvas for XP Orbs & Particles floating over text -->
+    <canvas id="foreground-canvas"></canvas>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-compass fa-spin-hover"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>TourVibe</h1>
+                    <span>Sales & Analytics Portal</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn-icon" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div class="current-date">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="date-display">2 de Julio, 2026</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Metrics Dashboard -->
+        <section class="dashboard-grid">
+            <!-- KPI 1: Total Revenue -->
+            <div class="kpi-card" id="kpi-revenue">
+                <div class="kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                <div class="kpi-content">
+                    <h3>Ingresos Totales</h3>
+                    <p class="kpi-value" id="val-total-revenue">$0.00</p>
+                    <span class="kpi-subtext"><i class="fa-solid fa-trending-up"></i> Ventas acumuladas</span>
+                </div>
+            </div>
+            <!-- KPI 2: Total PAX -->
+            <div class="kpi-card" id="kpi-pax">
+                <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="kpi-content">
+                    <h3>Total PAX Vendidos</h3>
+                    <p class="kpi-value" id="val-total-pax">0</p>
+                    <span class="kpi-subtext"><i class="fa-solid fa-passport"></i> Pasajeros registrados</span>
+                </div>
+            </div>
+            <!-- KPI 3: Top Seller -->
+            <div class="kpi-card" id="kpi-seller">
+                <div class="kpi-icon"><i class="fa-solid fa-award"></i></div>
+                <div class="kpi-content">
+                    <h3>Vendedor Estrella</h3>
+                    <p class="kpi-value text-truncate" id="val-top-seller">-</p>
+                    <span class="kpi-subtext" id="val-top-seller-sub">Sin ventas registradas</span>
+                </div>
+            </div>
+            <!-- KPI 4: Top Tour -->
+            <div class="kpi-card" id="kpi-tour">
+                <div class="kpi-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                <div class="kpi-content">
+                    <h3>Tour Más Vendido</h3>
+                    <p class="kpi-value text-truncate" id="val-top-tour">-</p>
+                    <span class="kpi-subtext" id="val-top-tour-sub">Sin ventas registradas</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Layout Split -->
+        <main class="main-content">
+            <!-- Left Side: Registration Form -->
+            <section class="form-section glass-panel">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-circle-plus"></i> Registrar Nueva Venta</h2>
+                    <p>Completa los datos de la transacción para actualizar el panel de control.</p>
+                </div>
+                
+                <form id="sales-form" novalidate>
+                    <!-- Vendedor -->
+                    <div class="form-group">
+                        <label for="seller-input">
+                            <i class="fa-solid fa-user-tie"></i> Vendedor
+                        </label>
+                        <input type="text" id="seller-input" list="sellers-list" placeholder="Escribe o selecciona un vendedor" required autocomplete="off">
+                        <datalist id="sellers-list">
+                            <option value="Alejandro Vargas"></option>
+                            <option value="Beatriz Mendoza"></option>
+                            <option value="Carlos Ruiz"></option>
+                            <option value="Diana Palacios"></option>
+                            <option value="Esteban Gómez"></option>
+                        </datalist>
+                        <div class="error-msg">Por favor, ingresa o selecciona un vendedor.</div>
+                    </div>
+
+                    <!-- Tour Info Row -->
+                    <div class="form-row-2">
+                        <!-- Código Tour -->
+                        <div class="form-group">
+                            <label for="tour-code">
+                                <i class="fa-solid fa-barcode"></i> Código de Tour
+                            </label>
+                            <input type="text" id="tour-code" placeholder="Ej. T-MACHU" required autocomplete="off">
+                            <div class="error-msg">Ingresa el código del tour.</div>
+                        </div>
+                        <!-- Nombre Tour -->
+                        <div class="form-group">
+                            <label for="tour-name">
+                                <i class="fa-solid fa-route"></i> Nombre del Tour
+                            </label>
+                            <input type="text" id="tour-name" placeholder="Ej. Machu Picchu Premium" required autocomplete="off">
+                            <div class="error-msg">Ingresa el nombre del tour.</div>
+                        </div>
+                    </div>
+
+                    <!-- Temporada Radio Cards -->
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-cloud-sun"></i> Temporada</label>
+                        <div class="season-cards-container">
+                            <label class="season-card season-alta">
+                                <input type="radio" name="season" value="Alta" checked>
+                                <div class="card-content">
+                                    <i class="fa-solid fa-sun"></i>
+                                    <span>Alta</span>
+                                </div>
+                            </label>
+                            <label class="season-card season-media">
+                                <input type="radio" name="season" value="Media">
+                                <div class="card-content">
+                                    <i class="fa-solid fa-cloud-sun-rain"></i>
+                                    <span>Media</span>
+                                </div>
+                            </label>
+                            <label class="season-card season-baja">
+                                <input type="radio" name="season" value="Baja">
+                                <div class="card-content">
+                                    <i class="fa-solid fa-snowflake"></i>
+                                    <span>Baja</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PAX y Precio Unitario -->
+                    <div class="form-row-2">
+                        <!-- PAX vendidos -->
+                        <div class="form-group">
+                            <label for="pax-count">
+                                <i class="fa-solid fa-user-plus"></i> Cantidad PAX (Pasajeros)
+                            </label>
+                            <div class="number-stepper">
+                                <button type="button" class="step-btn" id="pax-minus"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" id="pax-count" value="1" min="1" max="100" required>
+                                <button type="button" class="step-btn" id="pax-plus"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                            <div class="error-msg">Mínimo 1 pasajero.</div>
+                        </div>
+                        <!-- Precio Unitario -->
+                        <div class="form-group">
+                            <label for="pax-price">
+                                <i class="fa-solid fa-tag"></i> Precio por PAX (USD)
+                            </label>
+                            <div class="price-input-wrapper">
+                                <span class="currency-indicator">$</span>
+                                <input type="number" id="pax-price" placeholder="0.00" min="0.01" step="0.01" required>
+                            </div>
+                            <div class="error-msg">Ingresa un precio válido.</div>
+                        </div>
+                    </div>
+
+                    <!-- Auto-calculation Display -->
+                    <div class="price-calculation-display">
+                        <div class="calc-formula">
+                            <span id="calc-pax">1</span> PAX &times; <span id="calc-price">$0.00</span>
+                        </div>
+                        <div class="calc-total">
+                            Total Venta: <span id="calc-total-val">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button type="submit" class="btn-primary" id="btn-submit">
+                        <i class="fa-solid fa-check-double"></i> Registrar Venta
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Side: Analytics and Table -->
+            <div class="right-column-grid">
+                <!-- Season Analytics Card -->
+                <section class="season-analytics glass-panel">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Distribución de Ventas por Temporada</h3>
+                    
+                    <!-- Progress Bar 1: Alta -->
+                    <div class="season-progress-row">
+                        <div class="season-progress-header">
+                            <span class="label"><i class="fa-solid fa-sun text-alta"></i> Alta</span>
+                            <span class="value" id="val-pct-alta">0% ($0.00)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill fill-alta" id="bar-alta" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar 2: Media -->
+                    <div class="season-progress-row">
+                        <div class="season-progress-header">
+                            <span class="label"><i class="fa-solid fa-cloud-sun-rain text-media"></i> Media</span>
+                            <span class="value" id="val-pct-media">0% ($0.00)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill fill-media" id="bar-media" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar 3: Baja -->
+                    <div class="season-progress-row">
+                        <div class="season-progress-header">
+                            <span class="label"><i class="fa-solid fa-snowflake text-baja"></i> Baja</span>
+                            <span class="value" id="val-pct-baja">0% ($0.00)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill fill-baja" id="bar-baja" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Table Panel -->
+                <section class="table-section glass-panel">
+                    <div class="table-actions-header">
+                        <div class="table-title">
+                            <h3><i class="fa-solid fa-list-check"></i> Historial de Ventas</h3>
+                            <span class="badge" id="sales-count-badge">0 registros</span>
+                        </div>
+                        <div class="table-controls">
+                            <!-- Buscador -->
+                            <div class="search-box">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="search-input" placeholder="Buscar vendedor, tour...">
+                            </div>
+                            <!-- Filtro Temporada -->
+                            <select id="filter-season" class="filter-select">
+                                <option value="All">Todas las Temporadas</option>
+                                <option value="Alta">Alta</option>
+                                <option value="Media">Media</option>
+                                <option value="Baja">Baja</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Table -->
+                    <div class="table-scroll-container">
+                        <table class="sales-table" id="sales-table">
+                            <thead>
+                                <tr>
+                                    <th>Vendedor</th>
+                                    <th>Tour</th>
+                                    <th>Temporada</th>
+                                    <th class="text-right">PAX</th>
+                                    <th class="text-right">Precio Unit.</th>
+                                    <th class="text-right">Total</th>
+                                    <th class="text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-tbody">
+                                <!-- Dynamic rows insert here -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- Empty State -->
+                        <div class="empty-state-container" id="empty-state">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <p>No se encontraron registros de ventas.</p>
+                            <span>Comienza agregando un registro en el formulario de la izquierda.</span>
+                        </div>
+                    </div>
+
+                    <!-- Table Footer Actions -->
+                    <div class="table-footer">
+                        <p class="summary-text" id="table-totals-summary">Mostrando 0 de 0 registros</p>
+                        <div class="footer-buttons">
+                            <button id="btn-export" class="btn-secondary">
+                                <i class="fa-solid fa-file-export"></i> Exportar a CSV
+                            </button>
+                            <button id="btn-clear" class="btn-danger-outline">
+                                <i class="fa-solid fa-trash-can"></i> Limpiar Todo
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Confirmation Modal (Custom Premium Toast/Notification) -->
+    <div id="toast" class="toast-notification">
+        <div class="toast-icon"><i class="fa-solid fa-check"></i></div>
+        <div class="toast-message">Venta registrada con éxito</div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
